@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hitung Deviasi Koordinat</title>
+</head>
+<body>
+  <h2>Hitung Selisih Jarak Koordinat (Haversine)</h2>
+
+  <label>Latitude ISR: <input type="number" id="lat1" step="any"></label><br>
+  <label>Longitude ISR: <input type="number" id="lon1" step="any"></label><br>
+  <label>Latitude Lapangan: <input type="number" id="lat2" step="any"></label><br>
+  <label>Longitude Lapangan: <input type="number" id="lon2" step="any"></label><br>
+  
+  <button onclick="hitungJarak()">Hitung</button>
+  <p id="hasil"></p>
+
+  <script>
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // meter
+      const toRad = deg => deg * Math.PI / 180;
+
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const phi1 = toRad(lat1);
+      const phi2 = toRad(lat2);
+
+      const a = Math.sin(dLat/2)**2 + Math.cos(phi1)*Math.cos(phi2)*Math.sin(dLon/2)**2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+      return R * c;
+    }
+
+    function hitungJarak() {
+      const lat1 = parseFloat(document.getElementById("lat1").value);
+      const lon1 = parseFloat(document.getElementById("lon1").value);
+      const lat2 = parseFloat(document.getElementById("lat2").value);
+      const lon2 = parseFloat(document.getElementById("lon2").value);
+
+      if (isNaN(lat1) || isNaN(lon1) || isNaN(lat2) || isNaN(lon2)) {
+        document.getElementById("hasil").innerText = "Mohon isi semua koordinat.";
+        return;
+      }
+
+      const jarak = haversine(lat1, lon1, lat2, lon2);
+      const status = jarak > 20 ? "❌ Tidak Sesuai (>20 m)" : "✅ Sesuai (≤20 m)";
+      
+      document.getElementById("hasil").innerText = 
+        `Jarak deviasi: ${jarak.toFixed(2)} meter → ${status}`;
+    }
+  </script>
+</body>
+</html>
